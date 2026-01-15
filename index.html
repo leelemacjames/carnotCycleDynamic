@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carnot Cycle - IB Physics HL Study Guide</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 20px 30px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            font-size: 1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .carnot-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .carnot-title {
+            color: #2c3e50;
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 220px;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .diagram-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        canvas {
+            display: block;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            background: white;
+        }
+
+        .controls-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            position: sticky;
+            top: 20px;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        @media (max-width: 968px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls-sidebar {
+                position: static;
+            }
+            
+            .controls {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+
+        .control-btn {
+            padding: 12px 20px;
+            font-size: 0.95em;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: white;
+            width: 100%;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .btn-next {
+            background: #667eea;
+        }
+
+        .btn-next:hover {
+            background: #5568d3;
+        }
+
+        .btn-reset {
+            background: #e74c3c;
+        }
+
+        .btn-reset:hover {
+            background: #c0392b;
+        }
+
+        .btn-auto {
+            background: #2ecc71;
+        }
+
+        .btn-auto:hover {
+            background: #27ae60;
+        }
+
+        .stage-info {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 5px solid #667eea;
+            margin-top: 20px;
+            min-height: 120px;
+        }
+
+        .stage-title {
+            font-size: 1.3em;
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .stage-description {
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .stage-equation {
+            background: #e8eaf6;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-family: 'Courier New', monospace;
+            text-align: center;
+            font-size: 1.05em;
+        }
+
+        .legend {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+        }
+
+        .legend-color {
+            width: 40px;
+            height: 4px;
+            border-radius: 2px;
+        }
+
+        .legend-text {
+            font-size: 0.95em;
+            color: #555;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .efficiency-box {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+
+        .efficiency-title {
+            font-weight: bold;
+            color: #155724;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+
+        .note {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔄 Dynamic Carnot Cycle</h1>
+            <p class="subtitle">IB Physics HL - Interactive Thermodynamics</p>
+        </header>
+
+        <div class="content">
+            <div class="carnot-section">
+                <h2 class="carnot-title">Carnot Cycle: P-V Diagram</h2>
+                
+                <div class="main-content">
+                    <div class="diagram-container">
+                        <canvas id="carnotCanvas" width="700" height="600"></canvas>
+                    </div>
+
+                    <div class="controls-sidebar">
+                        <div class="controls">
+                            <button class="control-btn btn-next" onclick="nextStage()">Next Stage →</button>
+                            <button class="control-btn btn-auto" onclick="toggleAuto()" id="autoBtn">Auto Play ▶</button>
+                            <button class="control-btn btn-reset" onclick="reset()">Reset ↺</button>
+                        </div>
+                        
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stage-info" id="stageInfo">
+                    <div class="stage-title">Ready to Begin</div>
+                    <div class="stage-description">
+                        Click "Next Stage" to reveal the Carnot cycle step by step. The Carnot cycle is a theoretical thermodynamic cycle 
+                        that represents the most efficient heat engine possible between two temperature reservoirs.
+                    </div>
+                </div>
+
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #e74c3c;"></div>
+                        <div class="legend-text"><strong>A→B:</strong> Isothermal Expansion (T<sub>H</sub>)</div>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #3498db;"></div>
+                        <div class="legend-text"><strong>B→C:</strong> Adiabatic Expansion</div>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #9b59b6;"></div>
+                        <div class="legend-text"><strong>C→D:</strong> Isothermal Compression (T<sub>C</sub>)</div>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #2ecc71;"></div>
+                        <div class="legend-text"><strong>D→A:</strong> Adiabatic Compression</div>
+                    </div>
+                </div>
+
+                <div class="efficiency-box">
+                    <div class="efficiency-title">Carnot Efficiency</div>
+                    <div class="stage-equation">
+                        η = 1 - T<sub>C</sub>/T<sub>H</sub> = 1 - 300K/400K = 25%
+                    </div>
+                    <p style="margin-top: 10px; color: #155724;">
+                        This is the maximum possible efficiency for any heat engine operating between these two temperatures.
+                        No real engine can exceed this theoretical limit.
+                    </p>
+                </div>
+
+                <div class="note">
+                    <strong>Key Points:</strong>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>The area enclosed by the cycle represents the net work done</li>
+                        <li>Isothermal processes: ΔU = 0, so Q = W</li>
+                        <li>Adiabatic processes: Q = 0, so ΔU = -W</li>
+                        <li>The cycle is reversible - no entropy is generated</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('carnotCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Thermodynamic parameters
+        const T_hot = 400;  // Kelvin
+        const T_cold = 300; // Kelvin
+        const gamma = 1.4; // For diatomic gas
+        
+        // Volume points - calculated to ensure proper Carnot cycle closure
+        // The Carnot cycle requires: V_C/V_B = V_D/V_A = (T_hot/T_cold)^(1/(gamma-1))
+        const V_A = 2.0;
+        const V_B = 5.0;
+        const V_C = 10.26;  // = V_B * (T_hot/T_cold)^(1/(gamma-1))
+        const V_D = 4.11;   // = V_A * (T_hot/T_cold)^(1/(gamma-1))
+        
+        // Canvas parameters
+        const padding = 60;
+        const graphWidth = canvas.width - 2 * padding;
+        const graphHeight = canvas.height - 2 * padding - 40; // Extra space for title
+        const originX = padding;
+        const originY = canvas.height - padding;
+        
+        // Scale factors
+        const V_max = 12;
+        const p_max = 250;
+        const scaleX = graphWidth / V_max;
+        const scaleY = graphHeight / p_max;
+        
+        let currentStage = 0;
+        let animationProgress = 0;
+        let isAnimating = false;
+        let autoPlay = false;
+        let autoInterval = null;
+        
+        // Calculate pressures at key points
+        const p_A = T_hot / V_A;
+        const p_B = T_hot / V_B;
+        const p_C = T_cold / V_C;
+        const p_D = T_cold / V_D;
+        
+        // Stage descriptions
+        const stageDescriptions = [
+            {
+                title: "Ready to Begin",
+                description: "Click 'Next Stage' to reveal the Carnot cycle step by step. The Carnot cycle is a theoretical thermodynamic cycle that represents the most efficient heat engine possible between two temperature reservoirs.",
+                equation: ""
+            },
+            {
+                title: "Stage 1: A→B Isothermal Expansion at T_H = 400K",
+                description: "The gas expands while in thermal contact with the hot reservoir at 400K. Heat Q_H flows into the system, and the gas does work on the surroundings. Temperature remains constant, so ΔU = 0 and all heat absorbed becomes work done.",
+                equation: "pV = nRT_H = constant, Q_AB = nRT_H ln(V_B/V_A) = W_AB"
+            },
+            {
+                title: "Stage 2: B→C Adiabatic Expansion",
+                description: "The gas continues to expand but is now thermally isolated (Q = 0). The gas does work on the surroundings, drawing energy from its internal energy. Temperature drops from 400K to 300K. The curve is steeper than isothermal.",
+                equation: "pV^γ = constant, γ = 1.4, Q = 0, W_BC = -ΔU = nC_V(T_H - T_C)"
+            },
+            {
+                title: "Stage 3: C→D Isothermal Compression at T_C = 300K",
+                description: "The gas is compressed while in thermal contact with the cold reservoir at 300K. Work is done on the gas, and heat Q_C is expelled to the cold reservoir. Temperature remains constant at 300K.",
+                equation: "pV = nRT_C = constant, Q_CD = nRT_C ln(V_D/V_C) = W_CD < 0"
+            },
+            {
+                title: "Stage 4: D→A Adiabatic Compression (Cycle Complete!)",
+                description: "The gas is compressed while thermally isolated (Q = 0). Work is done on the gas, increasing its internal energy. Temperature rises from 300K back to 400K, returning to point A. The cycle is now complete and can repeat.",
+                equation: "pV^γ = constant, Q = 0, W_DA = -ΔU = nC_V(T_C - T_H)"
+            }
+        ];
+        
+        function toCanvasX(V) {
+            return originX + V * scaleX;
+        }
+        
+        function toCanvasY(p) {
+            return originY - p * scaleY;
+        }
+        
+        function drawAxes() {
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            
+            // X-axis
+            ctx.beginPath();
+            ctx.moveTo(originX, originY);
+            ctx.lineTo(originX + graphWidth, originY);
+            ctx.stroke();
+            
+            // Y-axis
+            ctx.beginPath();
+            ctx.moveTo(originX, originY);
+            ctx.lineTo(originX, originY - graphHeight);
+            ctx.stroke();
+            
+            // Arrows
+            ctx.fillStyle = '#333';
+            ctx.beginPath();
+            ctx.moveTo(originX + graphWidth, originY);
+            ctx.lineTo(originX + graphWidth - 10, originY - 5);
+            ctx.lineTo(originX + graphWidth - 10, originY + 5);
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.moveTo(originX, originY - graphHeight);
+            ctx.lineTo(originX - 5, originY - graphHeight + 10);
+            ctx.lineTo(originX + 5, originY - graphHeight + 10);
+            ctx.fill();
+            
+            // Labels
+            ctx.fillStyle = '#333';
+            ctx.font = 'bold 16px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Volume (V)', originX + graphWidth / 2, originY + 40);
+            
+            ctx.save();
+            ctx.translate(originX - 40, originY - graphHeight / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText('Pressure (p)', 0, 0);
+            ctx.restore();
+            
+            // Grid lines
+            ctx.strokeStyle = '#e0e0e0';
+            ctx.lineWidth = 1;
+            
+            for (let V = 0; V <= V_max; V += 2) {
+                const x = toCanvasX(V);
+                ctx.beginPath();
+                ctx.moveTo(x, originY);
+                ctx.lineTo(x, originY - graphHeight);
+                ctx.stroke();
+            }
+            
+            for (let p = 0; p <= p_max; p += 50) {
+                const y = toCanvasY(p);
+                ctx.beginPath();
+                ctx.moveTo(originX, y);
+                ctx.lineTo(originX + graphWidth, y);
+                ctx.stroke();
+            }
+            
+            // Tick labels
+            ctx.fillStyle = '#666';
+            ctx.font = '12px Arial';
+            ctx.textAlign = 'center';
+            
+            for (let V = 2; V <= V_max; V += 2) {
+                ctx.fillText(V.toString(), toCanvasX(V), originY + 20);
+            }
+            
+            ctx.textAlign = 'right';
+            for (let p = 50; p <= p_max; p += 50) {
+                ctx.fillText(p.toString(), originX - 10, toCanvasY(p) + 5);
+            }
+        }
+        
+        function drawIsothermal(V_start, V_end, T, color, progress = 1) {
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            
+            const V_range = Math.abs(V_end - V_start);
+            const direction = V_end > V_start ? 1 : -1;
+            const V_current = V_start + V_range * progress * direction;
+            
+            const step = 0.05 * direction;
+            const shouldContinue = direction > 0 ? 
+                (V) => V <= V_current : 
+                (V) => V >= V_current;
+            
+            let started = false;
+            for (let V = V_start; shouldContinue(V); V += step) {
+                const p = T / V;
+                const x = toCanvasX(V);
+                const y = toCanvasY(p);
+                
+                if (!started) {
+                    ctx.moveTo(x, y);
+                    started = true;
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            }
+            
+            // Draw to exact endpoint if progress is complete
+            if (progress === 1) {
+                const p_end = T / V_end;
+                ctx.lineTo(toCanvasX(V_end), toCanvasY(p_end));
+            }
+            
+            ctx.stroke();
+        }
+        
+        function drawAdiabatic(V_start, V_end, p_start, color, progress = 1) {
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            
+            const V_range = Math.abs(V_end - V_start);
+            const direction = V_end > V_start ? 1 : -1;
+            const V_current = V_start + V_range * progress * direction;
+            
+            const step = 0.05 * direction;
+            const shouldContinue = direction > 0 ? 
+                (V) => V <= V_current : 
+                (V) => V >= V_current;
+            
+            let started = false;
+            for (let V = V_start; shouldContinue(V); V += step) {
+                const p = p_start * Math.pow(V_start / V, gamma);
+                const x = toCanvasX(V);
+                const y = toCanvasY(p);
+                
+                if (!started) {
+                    ctx.moveTo(x, y);
+                    started = true;
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            }
+            
+            // Draw to exact endpoint if progress is complete
+            if (progress === 1) {
+                const p_end = p_start * Math.pow(V_start / V_end, gamma);
+                ctx.lineTo(toCanvasX(V_end), toCanvasY(p_end));
+            }
+            
+            ctx.stroke();
+        }
+        
+        function drawPoint(V, p, label, color = '#2c3e50') {
+            const x = toCanvasX(V);
+            const y = toCanvasY(p);
+            
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(x, y, 6, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            ctx.strokeStyle = 'white';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            ctx.fillStyle = '#2c3e50';
+            ctx.font = 'bold 18px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(label, x, y - 15);
+        }
+        
+        function drawCycle() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Title
+            ctx.fillStyle = '#2c3e50';
+            ctx.font = 'bold 20px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Carnot Cycle (T_H = 400K, T_C = 300K)', canvas.width / 2, 25);
+            
+            drawAxes();
+            
+            // Always draw point A first
+            if (currentStage >= 1) {
+                drawPoint(V_A, p_A, 'A', '#2c3e50');
+            }
+            
+            // Stage 1: A→B Isothermal expansion
+            if (currentStage >= 1) {
+                const progress = currentStage === 1 ? animationProgress : 1;
+                drawIsothermal(V_A, V_B, T_hot, '#e74c3c', progress);
+                if (progress === 1 || currentStage > 1) {
+                    drawPoint(V_B, p_B, 'B', '#e74c3c');
+                }
+            }
+            
+            // Stage 2: B→C Adiabatic expansion
+            if (currentStage >= 2) {
+                const progress = currentStage === 2 ? animationProgress : 1;
+                drawAdiabatic(V_B, V_C, p_B, '#3498db', progress);
+                if (progress === 1 || currentStage > 2) {
+                    drawPoint(V_C, p_C, 'C', '#3498db');
+                }
+            }
+            
+            // Stage 3: C→D Isothermal compression
+            if (currentStage >= 3) {
+                const progress = currentStage === 3 ? animationProgress : 1;
+                drawIsothermal(V_C, V_D, T_cold, '#9b59b6', progress);
+                if (progress === 1 || currentStage > 3) {
+                    drawPoint(V_D, p_D, 'D', '#9b59b6');
+                }
+            }
+            
+            // Stage 4: D→A Adiabatic compression
+            if (currentStage >= 4) {
+                const progress = currentStage === 4 ? animationProgress : 1;
+                drawAdiabatic(V_D, V_A, p_D, '#2ecc71', progress);
+            }
+        }
+        
+        function updateStageInfo() {
+            const info = stageDescriptions[currentStage];
+            const stageInfoDiv = document.getElementById('stageInfo');
+            
+            let html = `<div class="stage-title">${info.title}</div>`;
+            html += `<div class="stage-description">${info.description}</div>`;
+            if (info.equation) {
+                html += `<div class="stage-equation">${info.equation}</div>`;
+            }
+            
+            stageInfoDiv.innerHTML = html;
+            
+            // Update progress bar
+            const progress = (currentStage / 4) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+        
+        function animateStage() {
+            if (!isAnimating) return;
+            
+            animationProgress += 0.02;
+            
+            if (animationProgress >= 1) {
+                animationProgress = 1;
+                isAnimating = false;
+                
+                if (autoPlay && currentStage < 4) {
+                    setTimeout(() => {
+                        nextStage();
+                    }, 1000);
+                }
+            }
+            
+            drawCycle();
+            
+            if (isAnimating) {
+                requestAnimationFrame(animateStage);
+            }
+        }
+        
+        function nextStage() {
+            if (currentStage < 4 && !isAnimating) {
+                currentStage++;
+                animationProgress = 0;
+                isAnimating = true;
+                updateStageInfo();
+                animateStage();
+            } else if (currentStage === 4 && !isAnimating) {
+                // Cycle complete, start over
+                reset();
+                setTimeout(() => {
+                    nextStage();
+                }, 500);
+            }
+        }
+        
+        function reset() {
+            currentStage = 0;
+            animationProgress = 0;
+            isAnimating = false;
+            autoPlay = false;
+            if (autoInterval) {
+                clearInterval(autoInterval);
+                autoInterval = null;
+            }
+            document.getElementById('autoBtn').textContent = 'Auto Play ▶';
+            updateStageInfo();
+            drawCycle();
+        }
+        
+        function toggleAuto() {
+            autoPlay = !autoPlay;
+            const btn = document.getElementById('autoBtn');
+            
+            if (autoPlay) {
+                btn.textContent = 'Stop Auto ⏸';
+                if (!isAnimating && currentStage < 4) {
+                    nextStage();
+                }
+            } else {
+                btn.textContent = 'Auto Play ▶';
+            }
+        }
+        
+        // Initial draw
+        updateStageInfo();
+        drawCycle();
+    </script>
+</body>
+</html>
